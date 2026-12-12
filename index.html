@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>26ECSC202 · Design and Analysis of Algorithms Portfolio — Pushkar Mannur</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Source Serif 4, Fira Code -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand-link">
+        <span class="brand-code">26ECSC202</span>
+        <span>DAA Self-Learning Portfolio</span>
+      </a>
+
+      <button
+        id="mobile-nav-btn"
+        type="button"
+        class="mobile-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="header-nav"
+      >
+        Menu
+      </button>
+
+      <nav id="header-nav" class="header-nav" aria-label="Primary navigation">
+        <a href="index.html" class="header-nav-link active">Overview</a>
+        <a href="#topics" class="header-nav-link">Topics</a>
+
+        <div id="topics-dropdown" class="dropdown">
+          <button
+            id="topics-dropdown-btn"
+            type="button"
+            class="header-nav-link"
+            aria-expanded="false"
+            aria-haspopup="true"
+          >
+            Jump to Topic &#9662;
+          </button>
+          <div class="dropdown-menu" role="menu">
+            <a href="topics/master-theorem.html" class="dropdown-item" role="menuitem">
+              <span class="dropdown-num">01</span>
+              <span>Master Theorem</span>
+            </a>
+            <a href="topics/strassen.html" class="dropdown-item" role="menuitem">
+              <span class="dropdown-num">02</span>
+              <span>Strassen's Matrix Multiplication</span>
+            </a>
+            <a href="topics/combinatorial.html" class="dropdown-item" role="menuitem">
+              <span class="dropdown-num">03</span>
+              <span>Generating Combinatorial Objects</span>
+            </a>
+            <a href="topics/topological-sort.html" class="dropdown-item" role="menuitem">
+              <span class="dropdown-num">04</span>
+              <span>Topological Sorting using DFS</span>
+            </a>
+            <a href="topics/skip-lists.html" class="dropdown-item" role="menuitem">
+              <span class="dropdown-num">05</span>
+              <span>Skip Lists (Insert, Search, Delete)</span>
+            </a>
+            <a href="topics/boyer-moore.html" class="dropdown-item" role="menuitem">
+              <span class="dropdown-num">06</span>
+              <span>Boyer&ndash;Moore Pattern Matching</span>
+            </a>
+            <a href="topics/tsp.html" class="dropdown-item" role="menuitem">
+              <span class="dropdown-num">07</span>
+              <span>TSP: Branch-and-Bound</span>
+            </a>
+          </div>
+        </div>
+
+        <a
+          href="https://github.com/pushkarmannur7-rgb/DAA-PORTFOLIO"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="header-nav-link"
+        >
+          GitHub &#8599;
+        </a>
+      </nav>
+    </div>
+
+    <!-- Scrollable Topic Pill Bar -->
+    <div class="topic-bar">
+      <div class="topic-bar-inner" aria-label="Topic quick navigation">
+        <a href="topics/master-theorem.html" class="topic-pill">
+          <span class="topic-pill-num">01</span> Master Theorem
+        </a>
+        <a href="topics/strassen.html" class="topic-pill">
+          <span class="topic-pill-num">02</span> Strassen's Multiplication
+        </a>
+        <a href="topics/combinatorial.html" class="topic-pill">
+          <span class="topic-pill-num">03</span> Combinatorial Objects
+        </a>
+        <a href="topics/topological-sort.html" class="topic-pill">
+          <span class="topic-pill-num">04</span> Topological Sort (DFS)
+        </a>
+        <a href="topics/skip-lists.html" class="topic-pill">
+          <span class="topic-pill-num">05</span> Skip Lists
+        </a>
+        <a href="topics/boyer-moore.html" class="topic-pill">
+          <span class="topic-pill-num">06</span> Boyer&ndash;Moore Matching
+        </a>
+        <a href="topics/tsp.html" class="topic-pill">
+          <span class="topic-pill-num">07</span> TSP Branch &amp; Bound
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- Editorial Hero & Student Profile Panel -->
+    <section class="hero-section" aria-labelledby="portfolio-heading">
+      <div class="hero-grid">
+        <div>
+          <span class="hero-eyebrow">26ECSC202 &middot; Semester III &middot; 2nd Year Engineering</span>
+          <h1 id="portfolio-heading" class="hero-title">
+            Design and Analysis of Algorithms Self-Learning Portfolio
+          </h1>
+          <p class="hero-subtitle">
+            Structured course notes, recurrence derivations, custom SVG trace diagrams, and benchmarked C++17 implementations across seven foundational algorithmic topics.
+          </p>
+          <div class="hero-actions">
+            <a href="topics/master-theorem.html" class="btn btn-primary">Start with Topic 01</a>
+            <a
+              href="https://github.com/pushkarmannur7-rgb/DAA-PORTFOLIO"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+            >
+              View GitHub Repository
+            </a>
+          </div>
+        </div>
+
+        <aside class="student-panel" aria-label="Student information">
+          <h2 class="student-panel-title">Student Record</h2>
+          <dl class="student-meta-list">
+            <div class="student-meta-row">
+              <dt class="student-meta-label">Student Name</dt>
+              <dd class="student-meta-value">Pushkar Mannur</dd>
+            </div>
+            <div class="student-meta-row">
+              <dt class="student-meta-label">Roll No</dt>
+              <dd class="student-meta-value mono-value">637</dd>
+            </div>
+            <div class="student-meta-row">
+              <dt class="student-meta-label">USN</dt>
+              <dd class="student-meta-value mono-value">01fe25BCS392</dd>
+            </div>
+            <div class="student-meta-row">
+              <dt class="student-meta-label">Institution</dt>
+              <dd class="student-meta-value">KLE Technological University</dd>
+            </div>
+            <div class="student-meta-row">
+              <dt class="student-meta-label">Course</dt>
+              <dd class="student-meta-value mono-value">26ECSC202 (Sem III)</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Topics Card Grid Grouped by Syllabus Unit -->
+    <section id="topics" aria-labelledby="topics-heading">
+      <div class="section-header-bar">
+        <div>
+          <h2 id="topics-heading" class="section-title-serif">Course Topics &amp; Lab Modules</h2>
+          <p class="section-subtitle">Seven self-learning modules organized by syllabus unit, pairing theoretical proofs with compiled C++ experiments.</p>
+        </div>
+      </div>
+
+      <!-- Unit 1 -->
+      <div class="unit-group">
+        <h3 class="unit-group-heading">
+          <span class="unit-badge">Unit 1 &middot; Foundations &amp; Divide-and-Conquer</span>
+        </h3>
+        <div class="card-grid">
+          <article class="topic-card">
+            <div>
+              <div class="topic-card-top">
+                <span class="topic-num">Topic 01</span>
+                <span class="scope-badge">Theory Only</span>
+              </div>
+              <h4 class="topic-card-title">Master Theorem</h4>
+              <p class="topic-card-desc">
+                Asymptotic solution of divide-and-conquer recurrences by comparing leaf work against root-level combination cost, including boundary cases.
+              </p>
+            </div>
+            <div class="topic-card-footer">
+              <span class="unit-badge">Recurrence Analysis</span>
+              <a href="topics/master-theorem.html" class="explore-link">Explore Topic &rarr;</a>
+            </div>
+          </article>
+
+          <article class="topic-card">
+            <div>
+              <div class="topic-card-top">
+                <span class="topic-num">Topic 02</span>
+                <span class="scope-badge">Theory + Lab (C++)</span>
+              </div>
+              <h4 class="topic-card-title">Strassen's Matrix Multiplication</h4>
+              <p class="topic-card-desc">
+                Sub-cubic matrix multiplication reducing eight recursive quadrant products to seven, with a C++17 implementation and runtime benchmark.
+              </p>
+            </div>
+            <div class="topic-card-footer">
+              <span class="unit-badge">Divide &amp; Conquer</span>
+              <a href="topics/strassen.html" class="explore-link">Explore Topic &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Unit 2 -->
+      <div class="unit-group">
+        <h3 class="unit-group-heading">
+          <span class="unit-badge">Unit 2 &middot; Combinatorial Generation &amp; Graphs</span>
+        </h3>
+        <div class="card-grid">
+          <article class="topic-card">
+            <div>
+              <div class="topic-card-top">
+                <span class="topic-num">Topic 03</span>
+                <span class="scope-badge">Theory + Lab (C++)</span>
+              </div>
+              <h4 class="topic-card-title">Generating Combinatorial Objects</h4>
+              <p class="topic-card-desc">
+                Systematic enumeration of subsets via bitmasking, <i>k</i>-combinations via backtracking, and permutations, with growth-rate experiments.
+              </p>
+            </div>
+            <div class="topic-card-footer">
+              <span class="unit-badge">Exhaustive Search</span>
+              <a href="topics/combinatorial.html" class="explore-link">Explore Topic &rarr;</a>
+            </div>
+          </article>
+
+          <article class="topic-card">
+            <div>
+              <div class="topic-card-top">
+                <span class="topic-num">Topic 04</span>
+                <span class="scope-badge">Theory + Lab (C++)</span>
+              </div>
+              <h4 class="topic-card-title">Topological Sorting using DFS</h4>
+              <p class="topic-card-desc">
+                Linear ordering of Directed Acyclic Graphs via post-order finish times and cycle detection, benchmarked against Kahn's BFS approach.
+              </p>
+            </div>
+            <div class="topic-card-footer">
+              <span class="unit-badge">Graph Algorithms</span>
+              <a href="topics/topological-sort.html" class="explore-link">Explore Topic &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Unit 3 -->
+      <div class="unit-group">
+        <h3 class="unit-group-heading">
+          <span class="unit-badge">Unit 3 &middot; Probabilistic Structures &amp; String Matching</span>
+        </h3>
+        <div class="card-grid">
+          <article class="topic-card">
+            <div>
+              <div class="topic-card-top">
+                <span class="topic-num">Topic 05</span>
+                <span class="scope-badge">Theory + Lab (C++)</span>
+              </div>
+              <h4 class="topic-card-title">Skip Lists (Insert, Search, Delete)</h4>
+              <p class="topic-card-desc">
+                Multi-level sorted linked lists using randomized coin-flip promotions to achieve expected <i>O</i>(log <i>n</i>) operations without tree rotations.
+              </p>
+            </div>
+            <div class="topic-card-footer">
+              <span class="unit-badge">Randomized Data Structures</span>
+              <a href="topics/skip-lists.html" class="explore-link">Explore Topic &rarr;</a>
+            </div>
+          </article>
+
+          <article class="topic-card">
+            <div>
+              <div class="topic-card-top">
+                <span class="topic-num">Topic 06</span>
+                <span class="scope-badge">Theory + Lab (C++)</span>
+              </div>
+              <h4 class="topic-card-title">Boyer&ndash;Moore Pattern Matching</h4>
+              <p class="topic-card-desc">
+                Right-to-left pattern scanning with Bad-Character and Good-Suffix shift tables to achieve sublinear average-case text search.
+              </p>
+            </div>
+            <div class="topic-card-footer">
+              <span class="unit-badge">Space&ndash;Time Tradeoffs</span>
+              <a href="topics/boyer-moore.html" class="explore-link">Explore Topic &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Unit 4 -->
+      <div class="unit-group">
+        <h3 class="unit-group-heading">
+          <span class="unit-badge">Unit 4 &middot; State-Space Search &amp; Optimization</span>
+        </h3>
+        <div class="card-grid">
+          <article class="topic-card">
+            <div>
+              <div class="topic-card-top">
+                <span class="topic-num">Topic 07</span>
+                <span class="scope-badge">Theory + Lab (C++)</span>
+              </div>
+              <h4 class="topic-card-title">Traveling Salesperson Problem: Branch-and-Bound</h4>
+              <p class="topic-card-desc">
+                Exact Hamiltonian tour optimization using reduced-cost lower bounds and best-first pruning, compared against brute-force search.
+              </p>
+            </div>
+            <div class="topic-card-footer">
+              <span class="unit-badge">Branch &amp; Bound</span>
+              <a href="topics/tsp.html" class="explore-link">Explore Topic &rarr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Pushkar Mannur &middot; Roll No: 637 &middot; USN: 01fe25BCS392 &middot; KLE Technological University</span>
+      <a href="https://github.com/pushkarmannur7-rgb/DAA-PORTFOLIO" target="_blank" rel="noopener noreferrer">
+        GitHub Repository &rarr;
+      </a>
+    </div>
+  </footer>
+
+</body>
+</html>

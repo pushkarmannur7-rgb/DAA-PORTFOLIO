@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>07 · Traveling Salesperson Problem: Branch-and-Bound — 26ECSC202 DAA Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand-link">
+        <span class="brand-code">26ECSC202</span>
+        <span>DAA Self-Learning Portfolio</span>
+      </a>
+      <button id="mobile-nav-btn" type="button" class="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="header-nav">Menu</button>
+      <nav id="header-nav" class="header-nav" aria-label="Primary navigation">
+        <a href="../index.html" class="header-nav-link">Overview</a>
+        <div id="topics-dropdown" class="dropdown">
+          <button id="topics-dropdown-btn" type="button" class="header-nav-link active" aria-expanded="false" aria-haspopup="true">Topics &#9662;</button>
+          <div class="dropdown-menu" role="menu">
+            <a href="master-theorem.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">01</span><span>Master Theorem</span></a>
+            <a href="strassen.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">02</span><span>Strassen's Matrix Multiplication</span></a>
+            <a href="combinatorial.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">03</span><span>Generating Combinatorial Objects</span></a>
+            <a href="topological-sort.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">04</span><span>Topological Sorting using DFS</span></a>
+            <a href="skip-lists.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">05</span><span>Skip Lists (Insert, Search, Delete)</span></a>
+            <a href="boyer-moore.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">06</span><span>Boyer&ndash;Moore Pattern Matching</span></a>
+            <a href="tsp.html" class="dropdown-item active" role="menuitem"><span class="dropdown-num">07</span><span>TSP: Branch-and-Bound</span></a>
+          </div>
+        </div>
+        <a href="https://github.com/pushkarmannur7-rgb/DAA-PORTFOLIO" target="_blank" rel="noopener noreferrer" class="header-nav-link">GitHub &#8599;</a>
+      </nav>
+    </div>
+
+    <div class="topic-bar">
+      <div class="topic-bar-inner" aria-label="Topic quick navigation">
+        <a href="master-theorem.html" class="topic-pill"><span class="topic-pill-num">01</span> Master Theorem</a>
+        <a href="strassen.html" class="topic-pill"><span class="topic-pill-num">02</span> Strassen's Multiplication</a>
+        <a href="combinatorial.html" class="topic-pill"><span class="topic-pill-num">03</span> Combinatorial Objects</a>
+        <a href="topological-sort.html" class="topic-pill"><span class="topic-pill-num">04</span> Topological Sort (DFS)</a>
+        <a href="skip-lists.html" class="topic-pill"><span class="topic-pill-num">05</span> Skip Lists</a>
+        <a href="boyer-moore.html" class="topic-pill"><span class="topic-pill-num">06</span> Boyer&ndash;Moore Matching</a>
+        <a href="tsp.html" class="topic-pill active"><span class="topic-pill-num">07</span> TSP Branch &amp; Bound</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="topic-layout">
+      <article class="reading-column">
+        <header class="doc-header">
+          <div class="doc-meta-row">
+            <span class="unit-badge">Unit 4 &middot; Branch &amp; Bound</span>
+            <span class="scope-badge">Theory + Lab (C++)</span>
+            <span class="topic-num">Topic 07</span>
+          </div>
+          <h1 class="doc-title">Traveling Salesperson Problem: Branch-and-Bound</h1>
+          <p class="doc-lead">
+            Solving an NP-hard Hamiltonian cycle optimization problem exactly by computing reduced-cost matrix lower bounds and pruning unpromising subtrees early.
+          </p>
+        </header>
+
+        <div class="view-switcher-bar">
+          <div class="segmented-control" role="group" aria-label="Filter page sections">
+            <button type="button" class="seg-btn active" data-view-btn="all" aria-pressed="true">Show All</button>
+            <button type="button" class="seg-btn" data-view-btn="theory" aria-pressed="false">Part A: Theory</button>
+            <button type="button" class="seg-btn" data-view-btn="lab" aria-pressed="false">Part B: Lab</button>
+          </div>
+          <a href="../cpp/tsp_bnb.cpp" download class="btn btn-secondary">Download tsp_bnb.cpp</a>
+        </div>
+
+        <div class="toc-mobile-toggle">
+          <details class="toc-mobile-details">
+            <summary>On This Page</summary>
+            <ul class="toc-list">
+              <li><a href="#t-intro" class="toc-link">A.1 Introduction</a></li>
+              <li><a href="#t-desc" class="toc-link">A.2 Description</a></li>
+              <li><a href="#t-examples" class="toc-link">A.3 Examples</a></li>
+              <li><a href="#t-algo" class="toc-link">A.4 Algorithm</a></li>
+              <li><a href="#t-complex" class="toc-link">A.5 Time Complexity</a></li>
+              <li><a href="#t-apps" class="toc-link">A.6 Applications</a></li>
+              <li><a href="#t-refs" class="toc-link">A.7 References</a></li>
+              <li><a href="#l-code" class="toc-link">B.3 C++ Code</a></li>
+              <li><a href="#l-dry" class="toc-link">B.4 Dry Run</a></li>
+              <li><a href="#l-io" class="toc-link">B.6 Sample I/O</a></li>
+              <li><a href="#l-perf" class="toc-link">B.8 Performance</a></li>
+            </ul>
+          </details>
+        </div>
+
+        <!-- PART A: THEORY -->
+        <div class="doc-part-banner" data-part="theory">
+          <span class="doc-part-label">Part A</span>
+          <h2 class="doc-part-title">Theory</h2>
+        </div>
+
+        <section id="t-intro" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">1.</span> Introduction</h2>
+          <p>
+            Given $n$ cities and pairwise travel costs $C[i][j]$, the Traveling Salesperson Problem (TSP) asks for a minimum-cost tour that starts at a home city, visits every other city exactly once, and returns home.
+          </p>
+          <p>
+            Checking all $(n-1)!$ tours by brute force explodes rapidly. <strong>Branch-and-Bound</strong> keeps the search exact while cutting away huge portions of the state-space tree whenever a partial path's optimistic lower bound already meets or exceeds the best complete tour found so far.
+          </p>
+        </section>
+
+        <section id="t-desc" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">2.</span> Description</h2>
+          <p>
+            We compute a tight lower bound at every state using <strong>Matrix Reduction</strong>:
+          </p>
+          <ol>
+            <li>Subtract the minimum finite value of each row from all finite entries in that row; sum these minima.</li>
+            <li>Subtract the minimum finite value of each column from all finite entries in that column; add to the sum.</li>
+          </ol>
+          <p>
+            Because any valid tour must leave every row once and enter every column once, the total reduction cost $R_0$ is a guaranteed lower bound on the optimal tour. When branching from city $u$ to $v$, we set row $u$, column $v$, and return edge $(v, 0)$ (before the final step) to $\infty$, reduce again by $R_{\text{child}}$, and update:
+          </p>
+          <div class="math-block">$$\text{LB}(\text{child}) = \text{LB}(\text{parent}) + \text{reduced}[u][v] + R_{\text{child}}$$</div>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 640 230" width="640" height="230" role="img" aria-label="Branch-and-Bound state space tree for {P, Q, R, S}">
+              <rect x="0" y="0" width="640" height="230" rx="8" fill="#ffffff" />
+              <!-- Root -->
+              <rect x="260" y="14" width="120" height="36" rx="6" fill="#1b4332" />
+              <text x="320" y="31" text-anchor="middle" fill="#ffffff" font-family="Fira Code, monospace" font-size="11">Start: P</text>
+              <text x="320" y="44" text-anchor="middle" fill="#cbd5e1" font-family="Fira Code, monospace" font-size="10">LB = 46</text>
+
+              <!-- Level 1 -->
+              <line x1="290" y1="50" x2="120" y2="88" stroke="#cbd5e1" stroke-width="1.5" />
+              <line x1="320" y1="50" x2="320" y2="88" stroke="#cbd5e1" stroke-width="1.5" />
+              <line x1="350" y1="50" x2="520" y2="88" stroke="#cbd5e1" stroke-width="1.5" />
+
+              <rect x="60" y="88" width="120" height="36" rx="6" fill="#f1f0ec" stroke="#0f766e" stroke-width="1.6" />
+              <text x="120" y="105" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11">P &rarr; Q</text>
+              <text x="120" y="118" text-anchor="middle" fill="#0f766e" font-family="Fira Code, monospace" font-size="10">LB = 48</text>
+
+              <rect x="260" y="88" width="120" height="36" rx="6" fill="#f1f0ec" stroke="#cbd5e1" />
+              <text x="320" y="105" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11">P &rarr; R</text>
+              <text x="320" y="118" text-anchor="middle" fill="#64748b" font-family="Fira Code, monospace" font-size="10">LB = 54 (Pruned)</text>
+
+              <rect x="460" y="88" width="120" height="36" rx="6" fill="#f1f0ec" stroke="#cbd5e1" />
+              <text x="520" y="105" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11">P &rarr; S</text>
+              <text x="520" y="118" text-anchor="middle" fill="#64748b" font-family="Fira Code, monospace" font-size="10">LB = 52 (Pruned)</text>
+
+              <!-- Level 2 under P->Q -->
+              <line x1="100" y1="124" x2="75" y2="162" stroke="#cbd5e1" stroke-width="1.5" />
+              <line x1="140" y1="124" x2="215" y2="162" stroke="#cbd5e1" stroke-width="1.5" />
+
+              <rect x="18" y="162" width="120" height="44" rx="6" fill="rgba(27,67,50,0.10)" stroke="#1b4332" stroke-width="1.6" />
+              <text x="78" y="180" text-anchor="middle" fill="#1b4332" font-family="Fira Code, monospace" font-size="11" font-weight="700">P&rarr;Q&rarr;R&rarr;S&rarr;P</text>
+              <text x="78" y="196" text-anchor="middle" fill="#1b4332" font-family="Fira Code, monospace" font-size="10">Optimal Cost = 52</text>
+
+              <rect x="155" y="162" width="120" height="44" rx="6" fill="#f1f0ec" stroke="#b45309" stroke-width="1.3" />
+              <text x="215" y="180" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11">P&rarr;Q&rarr;S&rarr;R&rarr;P</text>
+              <text x="215" y="196" text-anchor="middle" fill="#b45309" font-family="Fira Code, monospace" font-size="10">Cost = 54 (Pruned)</text>
+            </svg>
+            <div class="diagram-caption">
+              Figure 7.1: Best-first Branch-and-Bound tree for 4 cities $\{P, Q, R, S\}$. Once tour $P \to Q \to R \to S \to P$ achieves cost $52$, nodes with $\text{LB} \ge 52$ are pruned.
+            </div>
+          </div>
+        </section>
+
+        <section id="t-examples" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">3.</span> Worked Examples</h2>
+          <h3 class="subsection-heading">Example 1: 4-City Symmetric Matrix $\{P, Q, R, S\}$</h3>
+          <p>With costs $C = \begin{pmatrix} \infty & 12 & 18 & 22 \\ 12 & \infty & 10 & 16 \\ 18 & 10 & \infty & 8 \\ 22 & 16 & 8 & \infty \end{pmatrix}$, row minima are $(12, 10, 8, 8)$ summing to $38$, and column minima after row subtraction add $(0, 2, 0, 6) = 8$, giving root $\text{LB} = 46$. Expanding the lowest-bound branch yields optimal tour $P \to Q \to R \to S \to P$ with cost $52$.</p>
+
+          <h3 class="subsection-heading">Example 2: 4-City Asymmetric Matrix</h3>
+          <p>For directed costs where $C[u][v] \ne C[v][u]$, Branch-and-Bound expands just $7$ states to locate $P \to R \to Q \to S \to P$ with cost $34$.</p>
+
+          <h3 class="subsection-heading">Example 3: 5-City Matrix $\{P, Q, R, S, T\}$</h3>
+          <p>Out of $4! = 24$ possible tours, Branch-and-Bound visits only $11$ states to find the exact minimum tour $P \to S \to Q \to T \to R \to P$ of cost $28$.</p>
+        </section>
+
+        <section id="t-algo" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">4.</span> Algorithm</h2>
+          <ol>
+            <li>Reduce the initial $n \times n$ cost matrix to compute root lower bound $\text{LB}_0$ and push root state $(0, \text{depth}=0, \text{LB}_0)$ into a min-priority queue.</li>
+            <li>Initialize <code>bestCost = INF</code>.</li>
+            <li>While the priority queue is non-empty:
+              <ul>
+                <li>Pop state <code>cur</code> with smallest <code>lowerBound</code>. If <code>cur.lowerBound &gt;= bestCost</code>, discard it.</li>
+                <li>If <code>cur.depth == n - 1</code>, update <code>bestCost</code> and <code>bestTour</code>.</li>
+                <li>Otherwise, for each unvisited city <code>nextCity</code>, build the child reduced matrix, compute <code>child.lowerBound</code>, and push it if <code>child.lowerBound &lt; bestCost</code>.</li>
+              </ul>
+            </li>
+          </ol>
+        </section>
+
+        <section id="t-complex" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">5.</span> Time Complexity</h2>
+          <p>
+            In the worst case (when no branches can be pruned), the state-space tree still has $O(n!)$ leaves, each doing $O(n^2)$ reduction work. In practice, strong lower bounds prune the vast majority of branches early, yielding orders-of-magnitude speedups over brute force.
+          </p>
+        </section>
+
+        <section id="t-apps" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">6.</span> Applications</h2>
+          <ul>
+            <li>Last-mile delivery routing and warehouse order-picking tours.</li>
+            <li>PCB drill-hole sequencing and CNC tool-path minimization.</li>
+          </ul>
+        </section>
+
+        <section id="t-refs" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">7.</span> References</h2>
+          <ol>
+            <li>J. D. C. Little et al., "An algorithm for the traveling salesman problem," <em>Operations Research</em>, vol. 11, no. 6, pp. 972&ndash;989, 1963.</li>
+            <li>A. Levitin, <em>Introduction to the Design and Analysis of Algorithms</em>, 3rd ed., Pearson, 2012, Chapter 12.</li>
+          </ol>
+        </section>
+
+        <!-- PART B: LAB -->
+        <div class="doc-part-banner" data-part="lab">
+          <span class="doc-part-label">Part B</span>
+          <h2 class="doc-part-title">Laboratory Implementation</h2>
+        </div>
+
+        <section id="l-intro" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">1.</span> Introduction</h2>
+          <p>
+            This lab implements best-first Branch-and-Bound TSP with reduced-cost matrices in C++17 and benchmarks it against exhaustive <code>std::next_permutation</code> search.
+          </p>
+        </section>
+
+        <section id="l-prob" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">2.</span> Problem Definition</h2>
+          <p>
+            Given an $N \times N$ integer cost matrix, find the minimum-cost Hamiltonian cycle starting and ending at city $0$, verify exact optimality against Brute Force, and measure runtime + expanded nodes for $N \in [6, 11]$.
+          </p>
+        </section>
+
+        <section id="l-code" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">3.</span> C++ Code</h2>
+          <div class="code-card">
+            <div class="code-header">
+              <span class="code-filename">cpp/tsp_bnb.cpp</span>
+              <button type="button" class="copy-btn">Copy Code</button>
+            </div>
+            <pre><code>struct TourState {
+    int city, depth, lowerBound;
+    vector&lt;vector&lt;int&gt;&gt; reduced;
+    vector&lt;int&gt; path;
+    bool operator&gt;(const TourState&amp; other) const {
+        return lowerBound &gt; other.lowerBound;
+    }
+};
+
+int reduceCostMatrix(vector&lt;vector&lt;int&gt;&gt;&amp; mat) {
+    int n = (int)mat.size(), reductionCost = 0;
+    for (int i = 0; i &lt; n; i++) {
+        int rowMin = INF;
+        for (int j = 0; j &lt; n; j++) rowMin = min(rowMin, mat[i][j]);
+        if (rowMin != INF &amp;&amp; rowMin &gt; 0) {
+            reductionCost += rowMin;
+            for (int j = 0; j &lt; n; j++)
+                if (mat[i][j] != INF) mat[i][j] -= rowMin;
+        }
+    }
+    for (int j = 0; j &lt; n; j++) {
+        int colMin = INF;
+        for (int i = 0; i &lt; n; i++) colMin = min(colMin, mat[i][j]);
+        if (colMin != INF &amp;&amp; colMin &gt; 0) {
+            reductionCost += colMin;
+            for (int i = 0; i &lt; n; i++)
+                if (mat[i][j] != INF) mat[i][j] -= colMin;
+        }
+    }
+    return reductionCost;
+}</code></pre>
+          </div>
+        </section>
+
+        <section id="l-dry" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">4.</span> Dry Run / Execution Trace</h2>
+          <p>Tracing Test Case 1 on $\{P, Q, R, S\}$:</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Popped State</th><th>Lower Bound</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>[P]</code> (root)</td><td>$46$</td><td>Pushes <code>P&rarr;Q</code> (48), <code>P&rarr;S</code> (52), <code>P&rarr;R</code> (54)</td></tr>
+                <tr><td><code>[P, Q]</code></td><td>$48$</td><td>Pushes <code>P&rarr;Q&rarr;R</code> (48), <code>P&rarr;Q&rarr;S</code> (54)</td></tr>
+                <tr><td><code>[P, Q, R]</code></td><td>$48$</td><td>Completes tour <code>P&rarr;Q&rarr;R&rarr;S&rarr;P</code>, sets <code>bestCost = 52</code></td></tr>
+                <tr><td>Remaining states</td><td>$\ge 52$</td><td>Pruned immediately; terminates with cost $52$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="l-tests" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">5.</span> Test Cases</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Case</th><th>Graph</th><th>Optimal Cost</th><th>Nodes Expanded</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>TC-01</td><td>4-City Symmetric <code>{P,Q,R,S}</code></td><td>52</td><td>10</td><td>PASS</td></tr>
+                <tr><td>TC-02</td><td>4-City Asymmetric <code>{P,Q,R,S}</code></td><td>34</td><td>7</td><td>PASS</td></tr>
+                <tr><td>TC-03</td><td>5-City <code>{P,Q,R,S,T}</code></td><td>28</td><td>11</td><td>PASS</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="l-io" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">6.</span> Sample Input &amp; Output</h2>
+          <div class="io-box">--- Test Case 1: 4-City Symmetric Matrix {P, Q, R, S} ---
+Optimal Tour: P -> Q -> R -> S -> P | Cost: 52 | Nodes Expanded: 10 | Matches Brute Force: PASS
+
+--- Test Case 2: 4-City Asymmetric Matrix {P, Q, R, S} ---
+Optimal Tour: P -> R -> Q -> S -> P | Cost: 34 | Nodes Expanded: 7 | Matches Brute Force: PASS
+
+--- Test Case 3: 5-City Matrix {P, Q, R, S, T} ---
+Optimal Tour: P -> S -> Q -> T -> R -> P | Cost: 28 | Nodes Expanded: 11 | Matches Brute Force: PASS</div>
+        </section>
+
+        <section id="l-complex" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">7.</span> Time Complexity Analysis</h2>
+          <p>
+            Brute force evaluates $(n-1)!$ complete permutations ($3{,}628{,}800$ at $n=11$), whereas Branch-and-Bound pruned the tree to just $454$ expanded states at $n=11$.
+          </p>
+        </section>
+
+        <section id="l-perf" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">8.</span> Performance Observation</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Cities ($N$)</th><th>Branch &amp; Bound (ms)</th><th>Brute Force (ms)</th><th>BnB Nodes</th><th>Verified</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>6</td><td>0.078</td><td>0.003</td><td>25</td><td>PASS</td></tr>
+                <tr><td>7</td><td>0.154</td><td>0.008</td><td>62</td><td>PASS</td></tr>
+                <tr><td>8</td><td>0.166</td><td>0.050</td><td>59</td><td>PASS</td></tr>
+                <tr><td>9</td><td>0.579</td><td>0.419</td><td>182</td><td>PASS</td></tr>
+                <tr><td>10</td><td>0.520</td><td>4.472</td><td>161</td><td>PASS</td></tr>
+                <tr><td>11</td><td>1.755</td><td>47.935</td><td>454</td><td>PASS</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chart-box">
+            <canvas id="tspChart" aria-label="TSP Branch-and-Bound vs Brute Force runtime"></canvas>
+          </div>
+        </section>
+
+        <section id="l-comp" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">9.</span> Comparison</h2>
+          <p>
+            For $N \le 8$, Brute Force's flat array permutation is faster because it avoids copying $N \times N$ matrices. Starting at $N = 10$ ($0.520\text{ ms}$ vs $4.472\text{ ms}$) and $N = 11$ ($1.755\text{ ms}$ vs $47.935\text{ ms}$, a $27.3\times$ speedup), Branch-and-Bound wins decisively.
+          </p>
+        </section>
+
+        <section id="l-conc" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">10.</span> Brief Conclusion</h2>
+          <p>
+            Reduced-cost lower bounding transforms factorial TSP search into a tractable exact solver for moderate city counts by pruning suboptimal branches before they ever reach full depth.
+          </p>
+        </section>
+
+        <section id="l-refs" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">11.</span> References</h2>
+          <ol>
+            <li>J. D. C. Little et al., "An algorithm for the traveling salesman problem," <em>Operations Research</em>, 1963.</li>
+          </ol>
+        </section>
+
+        <nav class="topic-pager" aria-label="Topic navigation">
+          <a href="boyer-moore.html" class="pager-card">
+            <span class="pager-label">&larr; Previous Topic</span>
+            <span class="pager-title">06 &middot; Boyer&ndash;Moore Matching</span>
+          </a>
+          <a href="../index.html" class="pager-card next">
+            <span class="pager-label">Back to Portfolio &rarr;</span>
+            <span class="pager-title">Overview &amp; Index</span>
+          </a>
+        </nav>
+      </article>
+
+      <aside class="toc-aside" aria-label="On this page">
+        <div class="toc-box">
+          <p class="toc-title">On This Page</p>
+          <ul class="toc-list">
+            <li><a href="#t-intro" class="toc-link">A.1 Introduction</a></li>
+            <li><a href="#t-desc" class="toc-link">A.2 Description</a></li>
+            <li><a href="#t-examples" class="toc-link">A.3 Examples</a></li>
+            <li><a href="#t-algo" class="toc-link">A.4 Algorithm</a></li>
+            <li><a href="#t-complex" class="toc-link">A.5 Time Complexity</a></li>
+            <li><a href="#l-code" class="toc-link">B.3 C++ Code</a></li>
+            <li><a href="#l-dry" class="toc-link">B.4 Dry Run</a></li>
+            <li><a href="#l-io" class="toc-link">B.6 Sample I/O</a></li>
+            <li><a href="#l-perf" class="toc-link">B.8 Performance</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Pushkar Mannur &middot; Roll No: 637 &middot; USN: 01fe25BCS392 &middot; KLE Technological University</span>
+      <a href="https://github.com/pushkarmannur7-rgb/DAA-PORTFOLIO" target="_blank" rel="noopener noreferrer">GitHub Repository &rarr;</a>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const ctx = document.getElementById('tspChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['6', '7', '8', '9', '10', '11'],
+          datasets: [
+            {
+              label: 'Branch & Bound (ms)',
+              data: [0.078, 0.154, 0.166, 0.579, 0.520, 1.755],
+              borderColor: '#1b4332',
+              backgroundColor: 'rgba(27, 67, 50, 0.12)',
+              borderWidth: 2,
+              tension: 0.2,
+              pointRadius: 4
+            },
+            {
+              label: 'Brute Force (ms)',
+              data: [0.003, 0.008, 0.050, 0.419, 4.472, 47.935],
+              borderColor: '#b45309',
+              backgroundColor: 'rgba(180, 83, 9, 0.12)',
+              borderWidth: 2,
+              tension: 0.2,
+              pointRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { color: '#1e293b', font: { family: 'Plus Jakarta Sans' } } }
+          },
+          scales: {
+            x: { title: { display: true, text: 'Number of Cities (N)', color: '#64748b' }, grid: { color: '#e2e8f0' } },
+            y: { title: { display: true, text: 'Time (ms)', color: '#64748b' }, grid: { color: '#e2e8f0' }, beginAtZero: true }
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

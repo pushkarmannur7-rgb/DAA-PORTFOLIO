@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>03 · Generating Combinatorial Objects — 26ECSC202 DAA Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand-link">
+        <span class="brand-code">26ECSC202</span>
+        <span>DAA Self-Learning Portfolio</span>
+      </a>
+      <button id="mobile-nav-btn" type="button" class="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="header-nav">Menu</button>
+      <nav id="header-nav" class="header-nav" aria-label="Primary navigation">
+        <a href="../index.html" class="header-nav-link">Overview</a>
+        <div id="topics-dropdown" class="dropdown">
+          <button id="topics-dropdown-btn" type="button" class="header-nav-link active" aria-expanded="false" aria-haspopup="true">Topics &#9662;</button>
+          <div class="dropdown-menu" role="menu">
+            <a href="master-theorem.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">01</span><span>Master Theorem</span></a>
+            <a href="strassen.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">02</span><span>Strassen's Matrix Multiplication</span></a>
+            <a href="combinatorial.html" class="dropdown-item active" role="menuitem"><span class="dropdown-num">03</span><span>Generating Combinatorial Objects</span></a>
+            <a href="topological-sort.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">04</span><span>Topological Sorting using DFS</span></a>
+            <a href="skip-lists.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">05</span><span>Skip Lists (Insert, Search, Delete)</span></a>
+            <a href="boyer-moore.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">06</span><span>Boyer&ndash;Moore Pattern Matching</span></a>
+            <a href="tsp.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">07</span><span>TSP: Branch-and-Bound</span></a>
+          </div>
+        </div>
+        <a href="https://github.com/pushkarmannur7-rgb/DAA-PORTFOLIO" target="_blank" rel="noopener noreferrer" class="header-nav-link">GitHub &#8599;</a>
+      </nav>
+    </div>
+
+    <div class="topic-bar">
+      <div class="topic-bar-inner" aria-label="Topic quick navigation">
+        <a href="master-theorem.html" class="topic-pill"><span class="topic-pill-num">01</span> Master Theorem</a>
+        <a href="strassen.html" class="topic-pill"><span class="topic-pill-num">02</span> Strassen's Multiplication</a>
+        <a href="combinatorial.html" class="topic-pill active"><span class="topic-pill-num">03</span> Combinatorial Objects</a>
+        <a href="topological-sort.html" class="topic-pill"><span class="topic-pill-num">04</span> Topological Sort (DFS)</a>
+        <a href="skip-lists.html" class="topic-pill"><span class="topic-pill-num">05</span> Skip Lists</a>
+        <a href="boyer-moore.html" class="topic-pill"><span class="topic-pill-num">06</span> Boyer&ndash;Moore Matching</a>
+        <a href="tsp.html" class="topic-pill"><span class="topic-pill-num">07</span> TSP Branch &amp; Bound</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="topic-layout">
+      <article class="reading-column">
+        <header class="doc-header">
+          <div class="doc-meta-row">
+            <span class="unit-badge">Unit 2 &middot; Exhaustive Search</span>
+            <span class="scope-badge">Theory + Lab (C++)</span>
+            <span class="topic-num">Topic 03</span>
+          </div>
+          <h1 class="doc-title">Generating Combinatorial Objects</h1>
+          <p class="doc-lead">
+            Systematic enumeration of power-set subsets, $k$-element combinations, and full permutations without duplicates or missed states.
+          </p>
+        </header>
+
+        <div class="view-switcher-bar">
+          <div class="segmented-control" role="group" aria-label="Filter page sections">
+            <button type="button" class="seg-btn active" data-view-btn="all" aria-pressed="true">Show All</button>
+            <button type="button" class="seg-btn" data-view-btn="theory" aria-pressed="false">Part A: Theory</button>
+            <button type="button" class="seg-btn" data-view-btn="lab" aria-pressed="false">Part B: Lab</button>
+          </div>
+          <a href="../cpp/combinatorial.cpp" download class="btn btn-secondary">Download combinatorial.cpp</a>
+        </div>
+
+        <div class="toc-mobile-toggle">
+          <details class="toc-mobile-details">
+            <summary>On This Page</summary>
+            <ul class="toc-list">
+              <li><a href="#t-intro" class="toc-link">A.1 Introduction</a></li>
+              <li><a href="#t-desc" class="toc-link">A.2 Description</a></li>
+              <li><a href="#t-examples" class="toc-link">A.3 Examples</a></li>
+              <li><a href="#t-algo" class="toc-link">A.4 Algorithm</a></li>
+              <li><a href="#t-complex" class="toc-link">A.5 Time Complexity</a></li>
+              <li><a href="#t-apps" class="toc-link">A.6 Applications</a></li>
+              <li><a href="#t-refs" class="toc-link">A.7 References</a></li>
+              <li><a href="#l-intro" class="toc-link">B.1 Lab Introduction</a></li>
+              <li><a href="#l-prob" class="toc-link">B.2 Problem Definition</a></li>
+              <li><a href="#l-code" class="toc-link">B.3 C++ Code</a></li>
+              <li><a href="#l-dry" class="toc-link">B.4 Dry Run</a></li>
+              <li><a href="#l-tests" class="toc-link">B.5 Test Cases</a></li>
+              <li><a href="#l-io" class="toc-link">B.6 Sample Input &amp; Output</a></li>
+              <li><a href="#l-complex" class="toc-link">B.7 Complexity Analysis</a></li>
+              <li><a href="#l-perf" class="toc-link">B.8 Performance Observation</a></li>
+              <li><a href="#l-comp" class="toc-link">B.9 Comparison</a></li>
+              <li><a href="#l-conc" class="toc-link">B.10 Brief Conclusion</a></li>
+              <li><a href="#l-refs" class="toc-link">B.11 References</a></li>
+            </ul>
+          </details>
+        </div>
+
+        <!-- PART A: THEORY -->
+        <div class="doc-part-banner" data-part="theory">
+          <span class="doc-part-label">Part A</span>
+          <h2 class="doc-part-title">Theory</h2>
+        </div>
+
+        <section id="t-intro" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">1.</span> Introduction</h2>
+          <p>
+            Many discrete optimization and constraint-satisfaction problems require inspecting every valid configuration of a finite set—either to count solutions, verify an invariant, or locate an exact optimum when no polynomial shortcut exists.
+          </p>
+          <p>
+            Combinatorial generation algorithms organize this search into deterministic structures: <strong>subsets</strong> ($2^n$ states), <strong>$k$-combinations</strong> ($\binom{n}{k}$ states), and <strong>permutations</strong> ($n!$ states).
+          </p>
+        </section>
+
+        <section id="t-desc" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">2.</span> Description</h2>
+          <ul>
+            <li><strong>Bitmask Subset Generation:</strong> Each $n$-bit integer $m \in [0, 2^n - 1]$ acts as a characteristic vector where bit $i = 1$ includes element $i$ and bit $i = 0$ excludes it.</li>
+            <li><strong>Backtracking for $k$-Combinations:</strong> To avoid generating duplicates like $\{10, 20\}$ and $\{20, 10\}$, we enforce an increasing index order ($i &gt; \text{prev}$) and prune branches whenever fewer than $k - |\text{current}|$ elements remain.</li>
+            <li><strong>In-Place Swap Permutations:</strong> Fixing position $p$ by swapping element $p$ with each element $i \in [p, n-1]$, recursing on $p+1$, and swapping back produces all $n!$ orderings with $O(n)$ auxiliary stack space.</li>
+          </ul>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 660 230" width="660" height="230" role="img" aria-label="Binary subset decision tree for {P, Q, R}">
+              <rect x="0" y="0" width="660" height="230" rx="8" fill="#ffffff" />
+              <!-- Root -->
+              <rect x="295" y="14" width="70" height="28" rx="6" fill="#1b4332" />
+              <text x="330" y="32" text-anchor="middle" fill="#ffffff" font-family="Fira Code, monospace" font-size="12">{}</text>
+
+              <!-- Level 1 (P) -->
+              <line x1="315" y1="42" x2="175" y2="76" stroke="#cbd5e1" stroke-width="1.5" />
+              <line x1="345" y1="42" x2="485" y2="76" stroke="#cbd5e1" stroke-width="1.5" />
+              <rect x="135" y="76" width="80" height="26" rx="5" fill="#f1f0ec" stroke="#0f766e" stroke-width="1.2" />
+              <text x="175" y="93" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11">{}</text>
+              <rect x="445" y="76" width="80" height="26" rx="5" fill="#f1f0ec" stroke="#0f766e" stroke-width="1.2" />
+              <text x="485" y="93" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11">{P}</text>
+
+              <!-- Level 2 (Q) -->
+              <line x1="160" y1="102" x2="95" y2="136" stroke="#cbd5e1" stroke-width="1.5" />
+              <line x1="190" y1="102" x2="255" y2="136" stroke="#cbd5e1" stroke-width="1.5" />
+              <line x1="470" y1="102" x2="405" y2="136" stroke="#cbd5e1" stroke-width="1.5" />
+              <line x1="500" y1="102" x2="565" y2="136" stroke="#cbd5e1" stroke-width="1.5" />
+
+              <rect x="60" y="136" width="70" height="24" rx="5" fill="#f1f0ec" stroke="#cbd5e1" />
+              <text x="95" y="152" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11">{}</text>
+              <rect x="220" y="136" width="70" height="24" rx="5" fill="#f1f0ec" stroke="#cbd5e1" />
+              <text x="255" y="152" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11">{Q}</text>
+              <rect x="370" y="136" width="70" height="24" rx="5" fill="#f1f0ec" stroke="#cbd5e1" />
+              <text x="405" y="152" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11">{P}</text>
+              <rect x="530" y="136" width="70" height="24" rx="5" fill="#f1f0ec" stroke="#cbd5e1" />
+              <text x="565" y="152" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11">{P,Q}</text>
+
+              <!-- Level 3 (R) Leaves -->
+              <text x="55" y="205" text-anchor="middle" fill="#b45309" font-family="Fira Code, monospace" font-size="11">{}</text>
+              <text x="135" y="205" text-anchor="middle" fill="#b45309" font-family="Fira Code, monospace" font-size="11">{R}</text>
+              <text x="215" y="205" text-anchor="middle" fill="#b45309" font-family="Fira Code, monospace" font-size="11">{Q}</text>
+              <text x="295" y="205" text-anchor="middle" fill="#b45309" font-family="Fira Code, monospace" font-size="11">{Q,R}</text>
+              <text x="370" y="205" text-anchor="middle" fill="#b45309" font-family="Fira Code, monospace" font-size="11">{P}</text>
+              <text x="445" y="205" text-anchor="middle" fill="#b45309" font-family="Fira Code, monospace" font-size="11">{P,R}</text>
+              <text x="525" y="205" text-anchor="middle" fill="#b45309" font-family="Fira Code, monospace" font-size="11">{P,Q}</text>
+              <text x="605" y="205" text-anchor="middle" fill="#b45309" font-family="Fira Code, monospace" font-size="11">{P,Q,R}</text>
+
+              <line x1="85" y1="160" x2="55" y2="190" stroke="#cbd5e1" stroke-width="1.2" />
+              <line x1="105" y1="160" x2="135" y2="190" stroke="#cbd5e1" stroke-width="1.2" />
+              <line x1="245" y1="160" x2="215" y2="190" stroke="#cbd5e1" stroke-width="1.2" />
+              <line x1="265" y1="160" x2="295" y2="190" stroke="#cbd5e1" stroke-width="1.2" />
+              <line x1="395" y1="160" x2="370" y2="190" stroke="#cbd5e1" stroke-width="1.2" />
+              <line x1="415" y1="160" x2="445" y2="190" stroke="#cbd5e1" stroke-width="1.2" />
+              <line x1="555" y1="160" x2="525" y2="190" stroke="#cbd5e1" stroke-width="1.2" />
+              <line x1="575" y1="160" x2="605" y2="190" stroke="#cbd5e1" stroke-width="1.2" />
+            </svg>
+            <div class="diagram-caption">
+              Figure 3.1: Binary inclusion/exclusion tree for $\{P, Q, R\}$ producing $2^3 = 8$ distinct subsets.
+            </div>
+          </div>
+        </section>
+
+        <section id="t-examples" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">3.</span> Worked Examples</h2>
+          <h3 class="subsection-heading">Example 1: Power Set of $\{P, Q, R\}$</h3>
+          <p>
+            Iterating masks $000_2$ through $111_2$ yields $2^3 = 8$ subsets:
+            $\emptyset, \{P\}, \{Q\}, \{P, Q\}, \{R\}, \{P, R\}, \{Q, R\}, \{P, Q, R\}$.
+          </p>
+
+          <h3 class="subsection-heading">Example 2: $2$-Combinations of $\{10, 20, 30, 40\}$</h3>
+          <p>
+            Selecting $k = 2$ items from $n = 4$ gives $\binom{4}{2} = 6$ pairs:
+            $(10, 20), (10, 30), (10, 40), (20, 30), (20, 40), (30, 40)$.
+          </p>
+
+          <h3 class="subsection-heading">Example 3: Permutations of $\{w, x, y\}$</h3>
+          <p>
+            Arranging $n = 3$ distinct symbols yields $3! = 6$ sequences:
+            $[w, x, y], [w, y, x], [x, w, y], [x, y, w], [y, x, w], [y, w, x]$.
+          </p>
+        </section>
+
+        <section id="t-algo" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">4.</span> Algorithm</h2>
+          <ol>
+            <li><strong>Bitmask Subsets:</strong> Loop <code>mask</code> from $0$ to $2^n - 1$; for each bit $j \in [0, n-1]$, include <code>items[j]</code> if <code>(mask &amp; (1 &lt;&lt; j))</code> is non-zero.</li>
+            <li><strong>$k$-Combinations:</strong> Maintain <code>startIdx</code> and <code>current</code>. Stop when <code>current.size() == k</code>; otherwise loop $i$ from <code>startIdx</code> to $n - (k - |\text{current}|)$, push, recurse with $i+1$, and pop.</li>
+            <li><strong>Swap Permutations:</strong> At depth <code>pos</code>, if <code>pos == n</code> record the array; otherwise for $i = \text{pos} \dots n-1$, swap <code>items[pos]</code> and <code>items[i]</code>, recurse on <code>pos + 1</code>, and restore via swap.</li>
+          </ol>
+        </section>
+
+        <section id="t-complex" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">5.</span> Time Complexity</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Object Type</th><th>Total Objects</th><th>Time Complexity</th><th>Auxiliary Space</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>All Subsets (Bitmask)</td><td>$2^n$</td><td>$\Theta(n \cdot 2^n)$</td><td>$O(1)$ extra</td></tr>
+                <tr><td>$k$-Combinations</td><td>$\binom{n}{k}$</td><td>$O(k \cdot \binom{n}{k})$</td><td>$O(k)$ recursion stack</td></tr>
+                <tr><td>All Permutations (Swap)</td><td>$n!$</td><td>$\Theta(n \cdot n!)$</td><td>$O(n)$ recursion stack</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="t-apps" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">6.</span> Applications</h2>
+          <ul>
+            <li>Feature-subset selection in small-dimensional machine learning models.</li>
+            <li>Exact knapsack, subset-sum, and scheduling verification on small benchmarks.</li>
+            <li>Automated test-case input generation and cryptographic key-space sizing.</li>
+          </ul>
+        </section>
+
+        <section id="t-refs" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">7.</span> References</h2>
+          <ol>
+            <li>A. Levitin, <em>Introduction to the Design and Analysis of Algorithms</em>, 3rd ed., Pearson, 2012, Chapter 4.</li>
+            <li>D. E. Knuth, <em>The Art of Computer Programming, Vol. 4A: Combinatorial Algorithms</em>, Addison-Wesley, 2011.</li>
+          </ol>
+        </section>
+
+        <!-- PART B: LAB -->
+        <div class="doc-part-banner" data-part="lab">
+          <span class="doc-part-label">Part B</span>
+          <h2 class="doc-part-title">Laboratory Implementation</h2>
+        </div>
+
+        <section id="l-intro" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">1.</span> Introduction</h2>
+          <p>
+            This lab implements all three combinatorial generators in C++17 using bitmasking, pruned backtracking, and swap recursion, and measures how rapidly $n!$ diverges from $2^n$.
+          </p>
+        </section>
+
+        <section id="l-prob" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">2.</span> Problem Definition</h2>
+          <p>
+            Given a set of $n$ distinct tokens and an integer $k \le n$, generate all $2^n$ subsets, all $\binom{n}{k}$ combinations, and all $n!$ permutations, verifying exact counts and timing execution for $n \in [6, 10]$.
+          </p>
+        </section>
+
+        <section id="l-code" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">3.</span> C++ Code</h2>
+          <div class="code-card">
+            <div class="code-header">
+              <span class="code-filename">cpp/combinatorial.cpp</span>
+              <button type="button" class="copy-btn">Copy Code</button>
+            </div>
+            <pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;string&gt;
+#include &lt;chrono&gt;
+#include &lt;iomanip&gt;
+#include &lt;utility&gt;
+
+using namespace std;
+
+long long generateSubsetsBitmask(const vector&lt;string&gt;&amp; items, bool display) {
+    int n = (int)items.size();
+    long long totalMasks = 1LL &lt;&lt; n;
+    long long count = 0;
+
+    for (long long mask = 0; mask &lt; totalMasks; mask++) {
+        count++;
+        if (display) {
+            cout &lt;&lt; "  {";
+            bool first = true;
+            for (int bit = 0; bit &lt; n; bit++) {
+                if (mask &amp; (1LL &lt;&lt; bit)) {
+                    if (!first) cout &lt;&lt; ", ";
+                    cout &lt;&lt; items[bit];
+                    first = false;
+                }
+            }
+            cout &lt;&lt; "}\n";
+        }
+    }
+    return count;
+}
+
+void combBacktrack(const vector&lt;string&gt;&amp; items, int startIdx, int k,
+                   vector&lt;string&gt;&amp; current, long long&amp; count, bool display) {
+    if ((int)current.size() == k) {
+        count++;
+        if (display) {
+            cout &lt;&lt; "  (";
+            for (int i = 0; i &lt; k; i++) {
+                if (i &gt; 0) cout &lt;&lt; ", ";
+                cout &lt;&lt; current[i];
+            }
+            cout &lt;&lt; ")\n";
+        }
+        return;
+    }
+    int n = (int)items.size();
+    int needed = k - (int)current.size();
+    for (int i = startIdx; i &lt;= n - needed; i++) {
+        current.push_back(items[i]);
+        combBacktrack(items, i + 1, k, current, count, display);
+        current.pop_back();
+    }
+}
+
+void permuteSwap(vector&lt;string&gt;&amp; items, int pos, long long&amp; count, bool display) {
+    int n = (int)items.size();
+    if (pos == n) {
+        count++;
+        if (display) {
+            cout &lt;&lt; "  [";
+            for (int i = 0; i &lt; n; i++) {
+                if (i &gt; 0) cout &lt;&lt; ", ";
+                cout &lt;&lt; items[i];
+            }
+            cout &lt;&lt; "]\n";
+        }
+        return;
+    }
+    for (int i = pos; i &lt; n; i++) {
+        swap(items[pos], items[i]);
+        permuteSwap(items, pos + 1, count, display);
+        swap(items[pos], items[i]);
+    }
+}</code></pre>
+          </div>
+        </section>
+
+        <section id="l-dry" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">4.</span> Dry Run / Execution Trace</h2>
+          <p>Tracing <code>combBacktrack</code> on $\{10, 20, 30, 40\}$ with $k = 2$:</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Call</th><th><code>current</code></th><th>Loop Bound ($i \le n - \text{needed}$)</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>startIdx=0</code></td><td><code>[]</code></td><td>$0 \le 4 - 2 = 2$</td><td>Pick 10, 20, 30 (skips 40)</td></tr>
+                <tr><td><code>startIdx=1</code></td><td><code>[10]</code></td><td>$1 \le 4 - 1 = 3$</td><td>Outputs (10,20), (10,30), (10,40)</td></tr>
+                <tr><td><code>startIdx=2</code></td><td><code>[20]</code></td><td>$2 \le 3$</td><td>Outputs (20,30), (20,40)</td></tr>
+                <tr><td><code>startIdx=3</code></td><td><code>[30]</code></td><td>$3 \le 3$</td><td>Outputs (30,40)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="l-tests" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">5.</span> Test Cases</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Case</th><th>Input</th><th>Expected Count</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>TC-01</td><td>Subsets of <code>{P, Q, R}</code></td><td>$2^3 = 8$</td><td>PASS</td></tr>
+                <tr><td>TC-02</td><td>2-Combinations of <code>{10, 20, 30, 40}</code></td><td>$\binom{4}{2} = 6$</td><td>PASS</td></tr>
+                <tr><td>TC-03</td><td>Permutations of <code>{w, x, y}</code></td><td>$3! = 6$</td><td>PASS</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="l-io" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">6.</span> Sample Input &amp; Output</h2>
+          <div class="io-box">--- Test Case 1: All Subsets of {P, Q, R} (Bitmask) ---
+  {}
+  {P}
+  {Q}
+  {P, Q}
+  {R}
+  {P, R}
+  {Q, R}
+  {P, Q, R}
+Total subsets generated: 8
+
+--- Test Case 2: 2-Combinations of {10, 20, 30, 40} ---
+  (10, 20)
+  (10, 30)
+  (10, 40)
+  (20, 30)
+  (20, 40)
+  (30, 40)
+Total 2-combinations generated: 6
+
+--- Test Case 3: All Permutations of {w, x, y} ---
+  [w, x, y]
+  [w, y, x]
+  [x, w, y]
+  [x, y, w]
+  [y, x, w]
+  [y, w, x]
+Total permutations generated: 6</div>
+        </section>
+
+        <section id="l-complex" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">7.</span> Time Complexity Analysis</h2>
+          <p>
+            Bitmask subset enumeration avoids recursion overhead completely, executing $n \cdot 2^n$ bit checks. Swap permutation generation visits $n!$ leaf states with $O(n)$ stack frames.
+          </p>
+        </section>
+
+        <section id="l-perf" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">8.</span> Performance Observation</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>$N$</th><th>Subsets ($2^N$)</th><th>Subsets Time (ms)</th><th>Permutations ($N!$)</th><th>Perm Time (ms)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>6</td><td>64</td><td>0.000</td><td>720</td><td>0.042</td></tr>
+                <tr><td>7</td><td>128</td><td>0.000</td><td>5,040</td><td>0.209</td></tr>
+                <tr><td>8</td><td>256</td><td>0.000</td><td>40,320</td><td>1.334</td></tr>
+                <tr><td>9</td><td>512</td><td>0.001</td><td>362,880</td><td>13.409</td></tr>
+                <tr><td>10</td><td>1,024</td><td>0.001</td><td>3,628,800</td><td>124.673</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chart-box">
+            <canvas id="combChart" aria-label="Growth rate of subsets vs permutations"></canvas>
+          </div>
+        </section>
+
+        <section id="l-comp" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">9.</span> Comparison</h2>
+          <p>
+            At $N = 10$, bitmasking generates $1,024$ subsets in $0.001\text{ ms}$, whereas swap recursion generates $3,628,800$ permutations in $124.673\text{ ms}$. Factorial growth outpaces exponential $2^n$ growth dramatically even at small $N$.
+          </p>
+        </section>
+
+        <section id="l-conc" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">10.</span> Brief Conclusion</h2>
+          <p>
+            Exhaustive combinatorial generators are clean and exact for small $N$, but pruning (as in $k$-combinations) or branch-and-bound becomes mandatory once $N$ exceeds $10$&ndash;$12$.
+          </p>
+        </section>
+
+        <section id="l-refs" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">11.</span> References</h2>
+          <ol>
+            <li>A. Levitin, <em>Introduction to the Design and Analysis of Algorithms</em>, 3rd ed., Pearson, 2012.</li>
+          </ol>
+        </section>
+
+        <nav class="topic-pager" aria-label="Topic navigation">
+          <a href="strassen.html" class="pager-card">
+            <span class="pager-label">&larr; Previous Topic</span>
+            <span class="pager-title">02 &middot; Strassen's Multiplication</span>
+          </a>
+          <a href="topological-sort.html" class="pager-card next">
+            <span class="pager-label">Next Topic &rarr;</span>
+            <span class="pager-title">04 &middot; Topological Sort (DFS)</span>
+          </a>
+        </nav>
+      </article>
+
+      <aside class="toc-aside" aria-label="On this page">
+        <div class="toc-box">
+          <p class="toc-title">On This Page</p>
+          <ul class="toc-list">
+            <li><a href="#t-intro" class="toc-link">A.1 Introduction</a></li>
+            <li><a href="#t-desc" class="toc-link">A.2 Description</a></li>
+            <li><a href="#t-examples" class="toc-link">A.3 Examples</a></li>
+            <li><a href="#t-algo" class="toc-link">A.4 Algorithm</a></li>
+            <li><a href="#t-complex" class="toc-link">A.5 Time Complexity</a></li>
+            <li><a href="#l-code" class="toc-link">B.3 C++ Code</a></li>
+            <li><a href="#l-dry" class="toc-link">B.4 Dry Run</a></li>
+            <li><a href="#l-io" class="toc-link">B.6 Sample I/O</a></li>
+            <li><a href="#l-perf" class="toc-link">B.8 Performance</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Pushkar Mannur &middot; Roll No: 637 &middot; USN: 01fe25BCS392 &middot; KLE Technological University</span>
+      <a href="https://github.com/pushkarmannur7-rgb/DAA-PORTFOLIO" target="_blank" rel="noopener noreferrer">GitHub Repository &rarr;</a>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const ctx = document.getElementById('combChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['N = 6', 'N = 7', 'N = 8', 'N = 9', 'N = 10'],
+          datasets: [
+            {
+              label: 'Subsets 2^N (ms)',
+              data: [0.000, 0.000, 0.000, 0.001, 0.001],
+              backgroundColor: '#0f766e',
+              borderRadius: 4
+            },
+            {
+              label: 'Permutations N! (ms)',
+              data: [0.042, 0.209, 1.334, 13.409, 124.673],
+              backgroundColor: '#1b4332',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { color: '#1e293b', font: { family: 'Plus Jakarta Sans' } } }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { title: { display: true, text: 'Execution Time (ms)', color: '#64748b' }, grid: { color: '#e2e8f0' }, beginAtZero: true }
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

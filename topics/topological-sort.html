@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>04 · Topological Sorting using DFS — 26ECSC202 DAA Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="../css/style.css" />
+  <script defer src="../js/main.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="brand-link">
+        <span class="brand-code">26ECSC202</span>
+        <span>DAA Self-Learning Portfolio</span>
+      </a>
+      <button id="mobile-nav-btn" type="button" class="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="header-nav">Menu</button>
+      <nav id="header-nav" class="header-nav" aria-label="Primary navigation">
+        <a href="../index.html" class="header-nav-link">Overview</a>
+        <div id="topics-dropdown" class="dropdown">
+          <button id="topics-dropdown-btn" type="button" class="header-nav-link active" aria-expanded="false" aria-haspopup="true">Topics &#9662;</button>
+          <div class="dropdown-menu" role="menu">
+            <a href="master-theorem.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">01</span><span>Master Theorem</span></a>
+            <a href="strassen.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">02</span><span>Strassen's Matrix Multiplication</span></a>
+            <a href="combinatorial.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">03</span><span>Generating Combinatorial Objects</span></a>
+            <a href="topological-sort.html" class="dropdown-item active" role="menuitem"><span class="dropdown-num">04</span><span>Topological Sorting using DFS</span></a>
+            <a href="skip-lists.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">05</span><span>Skip Lists (Insert, Search, Delete)</span></a>
+            <a href="boyer-moore.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">06</span><span>Boyer&ndash;Moore Pattern Matching</span></a>
+            <a href="tsp.html" class="dropdown-item" role="menuitem"><span class="dropdown-num">07</span><span>TSP: Branch-and-Bound</span></a>
+          </div>
+        </div>
+        <a href="https://github.com/pushkarmannur7-rgb/DAA-PORTFOLIO" target="_blank" rel="noopener noreferrer" class="header-nav-link">GitHub &#8599;</a>
+      </nav>
+    </div>
+
+    <div class="topic-bar">
+      <div class="topic-bar-inner" aria-label="Topic quick navigation">
+        <a href="master-theorem.html" class="topic-pill"><span class="topic-pill-num">01</span> Master Theorem</a>
+        <a href="strassen.html" class="topic-pill"><span class="topic-pill-num">02</span> Strassen's Multiplication</a>
+        <a href="combinatorial.html" class="topic-pill"><span class="topic-pill-num">03</span> Combinatorial Objects</a>
+        <a href="topological-sort.html" class="topic-pill active"><span class="topic-pill-num">04</span> Topological Sort (DFS)</a>
+        <a href="skip-lists.html" class="topic-pill"><span class="topic-pill-num">05</span> Skip Lists</a>
+        <a href="boyer-moore.html" class="topic-pill"><span class="topic-pill-num">06</span> Boyer&ndash;Moore Matching</a>
+        <a href="tsp.html" class="topic-pill"><span class="topic-pill-num">07</span> TSP Branch &amp; Bound</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="topic-layout">
+      <article class="reading-column">
+        <header class="doc-header">
+          <div class="doc-meta-row">
+            <span class="unit-badge">Unit 2 &middot; Graph Algorithms</span>
+            <span class="scope-badge">Theory + Lab (C++)</span>
+            <span class="topic-num">Topic 04</span>
+          </div>
+          <h1 class="doc-title">Topological Sorting using Depth-First Search</h1>
+          <p class="doc-lead">
+            Ordering vertices of a Directed Acyclic Graph (DAG) into a linear sequence so that every dependency $u \to v$ places $u$ before $v$.
+          </p>
+        </header>
+
+        <div class="view-switcher-bar">
+          <div class="segmented-control" role="group" aria-label="Filter page sections">
+            <button type="button" class="seg-btn active" data-view-btn="all" aria-pressed="true">Show All</button>
+            <button type="button" class="seg-btn" data-view-btn="theory" aria-pressed="false">Part A: Theory</button>
+            <button type="button" class="seg-btn" data-view-btn="lab" aria-pressed="false">Part B: Lab</button>
+          </div>
+          <a href="../cpp/topological_sort.cpp" download class="btn btn-secondary">Download topological_sort.cpp</a>
+        </div>
+
+        <div class="toc-mobile-toggle">
+          <details class="toc-mobile-details">
+            <summary>On This Page</summary>
+            <ul class="toc-list">
+              <li><a href="#t-intro" class="toc-link">A.1 Introduction</a></li>
+              <li><a href="#t-desc" class="toc-link">A.2 Description</a></li>
+              <li><a href="#t-examples" class="toc-link">A.3 Examples</a></li>
+              <li><a href="#t-algo" class="toc-link">A.4 Algorithm</a></li>
+              <li><a href="#t-complex" class="toc-link">A.5 Time Complexity</a></li>
+              <li><a href="#t-apps" class="toc-link">A.6 Applications</a></li>
+              <li><a href="#t-refs" class="toc-link">A.7 References</a></li>
+              <li><a href="#l-intro" class="toc-link">B.1 Lab Introduction</a></li>
+              <li><a href="#l-prob" class="toc-link">B.2 Problem Definition</a></li>
+              <li><a href="#l-code" class="toc-link">B.3 C++ Code</a></li>
+              <li><a href="#l-dry" class="toc-link">B.4 Dry Run</a></li>
+              <li><a href="#l-tests" class="toc-link">B.5 Test Cases</a></li>
+              <li><a href="#l-io" class="toc-link">B.6 Sample Input &amp; Output</a></li>
+              <li><a href="#l-complex" class="toc-link">B.7 Complexity Analysis</a></li>
+              <li><a href="#l-perf" class="toc-link">B.8 Performance Observation</a></li>
+              <li><a href="#l-comp" class="toc-link">B.9 Comparison</a></li>
+              <li><a href="#l-conc" class="toc-link">B.10 Brief Conclusion</a></li>
+              <li><a href="#l-refs" class="toc-link">B.11 References</a></li>
+            </ul>
+          </details>
+        </div>
+
+        <!-- PART A: THEORY -->
+        <div class="doc-part-banner" data-part="theory">
+          <span class="doc-part-label">Part A</span>
+          <h2 class="doc-part-title">Theory</h2>
+        </div>
+
+        <section id="t-intro" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">1.</span> Introduction</h2>
+          <p>
+            Whenever tasks have prerequisite constraints—such as compiling source modules, scheduling university courses, or evaluating spreadsheet formulas—we model them as a directed graph where an edge $u \to v$ means "$u$ must finish before $v$ starts."
+          </p>
+          <p>
+            A <strong>topological sort</strong> produces a valid linear execution order for all vertices. Such an ordering exists if and only if the graph contains no directed cycles (i.e., it is a <strong>DAG</strong>).
+          </p>
+        </section>
+
+        <section id="t-desc" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">2.</span> Description</h2>
+          <p>
+            Depth-First Search (DFS) naturally computes a topological ordering using vertex finish times. For any directed edge $(u, v)$ in a DAG, DFS cannot finish exploring $u$ until all reachable vertices from $v$ (including $v$ itself) have completely finished. Therefore, $v$ receives a smaller finish time than $u$: $\text{finish}[v] &lt; \text{finish}[u]$.
+          </p>
+          <p>
+            By pushing each vertex onto a list at the moment it finishes (post-order) and reversing that list at the end, every edge $(u, v)$ points forward in the sequence. Using three vertex states—<code>UNVISITED</code>, <code>VISITING</code> (on the current recursion stack), and <code>VISITED</code>—also detects cycles immediately whenever an edge points to a <code>VISITING</code> vertex.
+          </p>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 660 210" width="660" height="210" role="img" aria-label="6-node compiler build pipeline DAG">
+              <defs>
+                <marker id="arrowDag" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L7,3 z" fill="#64748b" />
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="660" height="210" rx="8" fill="#ffffff" />
+
+              <!-- Edges -->
+              <line x1="92" y1="95" x2="178" y2="54" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrowDag)" />
+              <line x1="92" y1="115" x2="178" y2="156" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrowDag)" />
+              <line x1="258" y1="50" x2="342" y2="88" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrowDag)" />
+              <line x1="258" y1="160" x2="342" y2="112" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrowDag)" />
+              <line x1="258" y1="165" x2="462" y2="115" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrowDag)" />
+              <line x1="418" y1="100" x2="462" y2="100" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrowDag)" />
+              <line x1="538" y1="100" x2="572" y2="100" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrowDag)" />
+
+              <!-- Nodes -->
+              <rect x="20" y="84" width="72" height="42" rx="8" fill="#1b4332" />
+              <text x="56" y="102" text-anchor="middle" fill="#ffffff" font-family="Fira Code, monospace" font-size="11" font-weight="600">0</text>
+              <text x="56" y="117" text-anchor="middle" fill="#cbd5e1" font-family="Plus Jakarta Sans, sans-serif" font-size="10">utils.h</text>
+
+              <rect x="184" y="28" width="74" height="42" rx="8" fill="#f1f0ec" stroke="#0f766e" stroke-width="1.5" />
+              <text x="221" y="46" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11" font-weight="600">1</text>
+              <text x="221" y="61" text-anchor="middle" fill="#64748b" font-family="Plus Jakarta Sans, sans-serif" font-size="10">lexer.cpp</text>
+
+              <rect x="184" y="140" width="74" height="42" rx="8" fill="#f1f0ec" stroke="#0f766e" stroke-width="1.5" />
+              <text x="221" y="158" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11" font-weight="600">2</text>
+              <text x="221" y="173" text-anchor="middle" fill="#64748b" font-family="Plus Jakarta Sans, sans-serif" font-size="10">parser.cpp</text>
+
+              <rect x="348" y="79" width="70" height="42" rx="8" fill="#f1f0ec" stroke="#0f766e" stroke-width="1.5" />
+              <text x="383" y="97" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11" font-weight="600">3</text>
+              <text x="383" y="112" text-anchor="middle" fill="#64748b" font-family="Plus Jakarta Sans, sans-serif" font-size="10">ast.cpp</text>
+
+              <rect x="468" y="79" width="70" height="42" rx="8" fill="#f1f0ec" stroke="#b45309" stroke-width="1.5" />
+              <text x="503" y="97" text-anchor="middle" fill="#1e293b" font-family="Fira Code, monospace" font-size="11" font-weight="600">4</text>
+              <text x="503" y="112" text-anchor="middle" fill="#64748b" font-family="Plus Jakarta Sans, sans-serif" font-size="10">codegen</text>
+
+              <rect x="578" y="79" width="66" height="42" rx="8" fill="#1b4332" />
+              <text x="611" y="97" text-anchor="middle" fill="#ffffff" font-family="Fira Code, monospace" font-size="11" font-weight="600">5</text>
+              <text x="611" y="112" text-anchor="middle" fill="#cbd5e1" font-family="Plus Jakarta Sans, sans-serif" font-size="10">linker</text>
+            </svg>
+            <div class="diagram-caption">
+              Figure 4.1: 6-node compiler build dependency DAG. Valid DFS topological order: 0 &rarr; 2 &rarr; 1 &rarr; 3 &rarr; 4 &rarr; 5.
+            </div>
+          </div>
+        </section>
+
+        <section id="t-examples" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">3.</span> Worked Examples</h2>
+          <h3 class="subsection-heading">Example 1: Compiler Build Pipeline (Figure 4.1)</h3>
+          <p>
+            Starting DFS at <code>0</code> visits <code>1 &rarr; 3 &rarr; 4 &rarr; 5</code>, finishing <code>5, 4, 3, 1</code>, then visits <code>2</code> (all neighbors already visited), finishing <code>2</code> and finally <code>0</code>. Reversing the post-order <code>[5, 4, 3, 1, 2, 0]</code> gives <code>0 &rarr; 2 &rarr; 1 &rarr; 3 &rarr; 4 &rarr; 5</code>.
+          </p>
+
+          <h3 class="subsection-heading">Example 2: Disconnected 5-Node Task Graph</h3>
+          <p>
+            With edges $0 \to 2$, $1 \to 3$, $3 \to 4$, the outer loop visits component $\{0, 2\}$ then $\{1, 3, 4\}$, yielding <code>1 &rarr; 3 &rarr; 4 &rarr; 0 &rarr; 2</code> after reversal.
+          </p>
+
+          <h3 class="subsection-heading">Example 3: Cyclic Graph Rejection</h3>
+          <p>
+            Adding $2 \to 0$ to $0 \to 1 \to 2$ creates a back-edge to <code>0</code> while <code>state[0] == VISITING</code>. DFS aborts and reports that no topological order exists.
+          </p>
+        </section>
+
+        <section id="t-algo" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">4.</span> Algorithm</h2>
+          <ol>
+            <li>Initialize <code>state[0..V-1] = UNVISITED</code> and an empty <code>postOrder</code> vector.</li>
+            <li>For each vertex $u = 0 \dots V-1$: if <code>state[u] == UNVISITED</code>, call <code>dfsVisit(u)</code>.</li>
+            <li>Inside <code>dfsVisit(u)</code>: mark <code>state[u] = VISITING</code>, then iterate over every neighbor $v \in \text{adj}[u]$:
+              <ul>
+                <li>If <code>state[v] == VISITING</code>, return <code>false</code> (cycle detected).</li>
+                <li>If <code>state[v] == UNVISITED</code>, recurse on $v$; propagate <code>false</code> if it fails.</li>
+              </ul>
+            </li>
+            <li>Mark <code>state[u] = VISITED</code> and append $u$ to <code>postOrder</code>.</li>
+            <li>Reverse <code>postOrder</code> to obtain the topological ordering.</li>
+          </ol>
+        </section>
+
+        <section id="t-complex" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">5.</span> Time Complexity</h2>
+          <p>
+            Every vertex is marked <code>VISITING</code> and <code>VISITED</code> once, and every adjacency list is scanned once, giving linear time $\Theta(V + E)$ and auxiliary space $\Theta(V)$ for the state array and recursion stack.
+          </p>
+        </section>
+
+        <section id="t-apps" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">6.</span> Applications</h2>
+          <ul>
+            <li>Build systems (Make, CMake, Ninja) resolving header and object-file compilation order.</li>
+            <li>Package managers (npm, apt, pip) installing dependency trees without circular conflicts.</li>
+            <li>Instruction scheduling in compilers and DAG-based shortest/longest path DP.</li>
+          </ul>
+        </section>
+
+        <section id="t-refs" class="content-section" data-part="theory">
+          <h2 class="section-heading"><span class="section-num">7.</span> References</h2>
+          <ol>
+            <li>T. H. Cormen et al., <em>Introduction to Algorithms</em>, 4th ed., MIT Press, 2022, Section 20.4.</li>
+            <li>R. Sedgewick and K. Wayne, <em>Algorithms</em>, 4th ed., Addison-Wesley, 2011, Section 4.2.</li>
+          </ol>
+        </section>
+
+        <!-- PART B: LAB -->
+        <div class="doc-part-banner" data-part="lab">
+          <span class="doc-part-label">Part B</span>
+          <h2 class="doc-part-title">Laboratory Implementation</h2>
+        </div>
+
+        <section id="l-intro" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">1.</span> Introduction</h2>
+          <p>
+            This lab implements DFS topological sorting with 3-state cycle detection alongside Kahn's BFS in-degree algorithm, verifying correctness and comparing runtime scaling up to $V = 50{,}000$ vertices.
+          </p>
+        </section>
+
+        <section id="l-prob" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">2.</span> Problem Definition</h2>
+          <p>
+            Given a directed graph $G = (V, E)$, output a valid topological ordering if $G$ is a DAG, or report a cycle otherwise. Validate every edge $(u, v)$ satisfies $\text{pos}[u] &lt; \text{pos}[v]$.
+          </p>
+        </section>
+
+        <section id="l-code" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">3.</span> C++ Code</h2>
+          <div class="code-card">
+            <div class="code-header">
+              <span class="code-filename">cpp/topological_sort.cpp</span>
+              <button type="button" class="copy-btn">Copy Code</button>
+            </div>
+            <pre><code>enum NodeState { UNVISITED = 0, VISITING = 1, VISITED = 2 };
+
+struct Graph {
+    int V;
+    vector&lt;vector&lt;int&gt;&gt; adj;
+    Graph(int vertices) : V(vertices), adj(vertices) {}
+    void addEdge(int u, int v) { adj[u].push_back(v); }
+};
+
+bool dfsVisit(int u, const Graph&amp; g, vector&lt;int&gt;&amp; state, vector&lt;int&gt;&amp; postOrder) {
+    state[u] = VISITING;
+    for (int v : g.adj[u]) {
+        if (state[v] == VISITING) return false;
+        if (state[v] == UNVISITED &amp;&amp; !dfsVisit(v, g, state, postOrder)) {
+            return false;
+        }
+    }
+    state[u] = VISITED;
+    postOrder.push_back(u);
+    return true;
+}
+
+bool topoSortDFS(const Graph&amp; g, vector&lt;int&gt;&amp; order) {
+    order.clear();
+    vector&lt;int&gt; state(g.V, UNVISITED);
+    for (int i = 0; i &lt; g.V; i++) {
+        if (state[i] == UNVISITED &amp;&amp; !dfsVisit(i, g, state, order)) {
+            order.clear();
+            return false;
+        }
+    }
+    reverse(order.begin(), order.end());
+    return true;
+}</code></pre>
+          </div>
+        </section>
+
+        <section id="l-dry" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">4.</span> Dry Run / Execution Trace</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Event</th><th>Vertex</th><th>State</th><th>Post-Order Stack</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Enter</td><td><code>0</code></td><td>VISITING</td><td><code>[]</code></td></tr>
+                <tr><td>Enter &rarr; Finish</td><td><code>1 &rarr; 3 &rarr; 4 &rarr; 5</code></td><td>VISITED</td><td><code>[5, 4, 3, 1]</code></td></tr>
+                <tr><td>Enter &rarr; Finish</td><td><code>2</code></td><td>VISITED</td><td><code>[5, 4, 3, 1, 2]</code></td></tr>
+                <tr><td>Finish &amp; Reverse</td><td><code>0</code></td><td>VISITED</td><td><code>[0, 2, 1, 3, 4, 5]</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="l-tests" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">5.</span> Test Cases</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Case</th><th>Graph Description</th><th>Expected Outcome</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>TC-01</td><td>6-node compiler build DAG</td><td>Valid linear ordering</td><td>PASS</td></tr>
+                <tr><td>TC-02</td><td>Disconnected 5-node DAG</td><td>All 5 vertices ordered</td><td>PASS</td></tr>
+                <tr><td>TC-03</td><td>4-node graph with cycle $0 \to 1 \to 2 \to 0$</td><td>Cycle detected, returns <code>false</code></td><td>PASS</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="l-io" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">6.</span> Sample Input &amp; Output</h2>
+          <div class="io-box">--- Test Case 1: 6-Node Compiler Build Pipeline DAG ---
+DFS Topological Order: 0(utils.h) -> 2(parser.cpp) -> 1(lexer.cpp) -> 3(ast.cpp) -> 4(codegen.cpp) -> 5(linker.exe)
+Valid DAG Ordering: PASS
+
+--- Test Case 2: Disconnected 5-Node Task DAG ---
+DFS Topological Order: 1 3 4 0 2 
+Valid DAG Ordering: PASS
+
+--- Test Case 3: Cyclic Dependency Graph (Cycle Detection) ---
+Topological sort possible? NO (Cycle Detected) -> PASS</div>
+        </section>
+
+        <section id="l-complex" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">7.</span> Time Complexity Analysis</h2>
+          <p>
+            Both DFS and Kahn's algorithm run in $O(V + E)$ time. In our benchmark, $E = 4V$, so runtime scales linearly with $V$.
+          </p>
+        </section>
+
+        <section id="l-perf" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">8.</span> Performance Observation</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Vertices ($V$)</th><th>Edges ($E$)</th><th>DFS (ms)</th><th>Kahn's BFS (ms)</th><th>Verified</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1,000</td><td>4,000</td><td>0.058</td><td>0.054</td><td>PASS</td></tr>
+                <tr><td>5,000</td><td>20,000</td><td>0.238</td><td>0.272</td><td>PASS</td></tr>
+                <tr><td>10,000</td><td>40,000</td><td>0.633</td><td>0.576</td><td>PASS</td></tr>
+                <tr><td>25,000</td><td>100,000</td><td>1.322</td><td>1.768</td><td>PASS</td></tr>
+                <tr><td>50,000</td><td>200,000</td><td>4.190</td><td>5.422</td><td>PASS</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chart-box">
+            <canvas id="topoChart" aria-label="Runtime comparison between DFS and Kahn's algorithm"></canvas>
+          </div>
+        </section>
+
+        <section id="l-comp" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">9.</span> Comparison</h2>
+          <p>
+            DFS topological sort avoids precomputing an in-degree array and a <code>std::queue</code>, giving it a slight speed edge at $V \ge 25{,}000$ ($4.190\text{ ms}$ vs $5.422\text{ ms}$ at $V=50{,}000$). Kahn's algorithm, however, is iterative (no recursion-depth risk) and naturally produces lexicographically smallest orders if a min-heap replaces the queue.
+          </p>
+        </section>
+
+        <section id="l-conc" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">10.</span> Brief Conclusion</h2>
+          <p>
+            DFS with 3-state coloring provides a concise, linear-time $O(V+E)$ topological sorter that simultaneously detects dependency cycles.
+          </p>
+        </section>
+
+        <section id="l-refs" class="content-section" data-part="lab">
+          <h2 class="section-heading"><span class="section-num">11.</span> References</h2>
+          <ol>
+            <li>T. H. Cormen et al., <em>Introduction to Algorithms</em>, 4th ed., MIT Press, 2022.</li>
+          </ol>
+        </section>
+
+        <nav class="topic-pager" aria-label="Topic navigation">
+          <a href="combinatorial.html" class="pager-card">
+            <span class="pager-label">&larr; Previous Topic</span>
+            <span class="pager-title">03 &middot; Combinatorial Objects</span>
+          </a>
+          <a href="skip-lists.html" class="pager-card next">
+            <span class="pager-label">Next Topic &rarr;</span>
+            <span class="pager-title">05 &middot; Skip Lists</span>
+          </a>
+        </nav>
+      </article>
+
+      <aside class="toc-aside" aria-label="On this page">
+        <div class="toc-box">
+          <p class="toc-title">On This Page</p>
+          <ul class="toc-list">
+            <li><a href="#t-intro" class="toc-link">A.1 Introduction</a></li>
+            <li><a href="#t-desc" class="toc-link">A.2 Description</a></li>
+            <li><a href="#t-examples" class="toc-link">A.3 Examples</a></li>
+            <li><a href="#t-algo" class="toc-link">A.4 Algorithm</a></li>
+            <li><a href="#t-complex" class="toc-link">A.5 Time Complexity</a></li>
+            <li><a href="#l-code" class="toc-link">B.3 C++ Code</a></li>
+            <li><a href="#l-dry" class="toc-link">B.4 Dry Run</a></li>
+            <li><a href="#l-io" class="toc-link">B.6 Sample I/O</a></li>
+            <li><a href="#l-perf" class="toc-link">B.8 Performance</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Pushkar Mannur &middot; Roll No: 637 &middot; USN: 01fe25BCS392 &middot; KLE Technological University</span>
+      <a href="https://github.com/pushkarmannur7-rgb/DAA-PORTFOLIO" target="_blank" rel="noopener noreferrer">GitHub Repository &rarr;</a>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const ctx = document.getElementById('topoChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['1k', '5k', '10k', '25k', '50k'],
+          datasets: [
+            {
+              label: 'DFS Topo Sort (ms)',
+              data: [0.058, 0.238, 0.633, 1.322, 4.190],
+              borderColor: '#1b4332',
+              backgroundColor: 'rgba(27, 67, 50, 0.12)',
+              borderWidth: 2,
+              tension: 0.2,
+              pointRadius: 4
+            },
+            {
+              label: "Kahn's BFS (ms)",
+              data: [0.054, 0.272, 0.576, 1.768, 5.422],
+              borderColor: '#0f766e',
+              backgroundColor: 'rgba(15, 118, 110, 0.12)',
+              borderWidth: 2,
+              tension: 0.2,
+              pointRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { color: '#1e293b', font: { family: 'Plus Jakarta Sans' } } }
+          },
+          scales: {
+            x: { title: { display: true, text: 'Vertices (V), E = 4V', color: '#64748b' }, grid: { color: '#e2e8f0' } },
+            y: { title: { display: true, text: 'Time (ms)', color: '#64748b' }, grid: { color: '#e2e8f0' }, beginAtZero: true }
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
